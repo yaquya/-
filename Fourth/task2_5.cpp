@@ -1,61 +1,40 @@
-// task2_5.cpp
 #include <iostream>
-#include <omp.h>
+#include <cstdlib>
+#include <ctime>
 
 using namespace std;
 
 int main() {
-    int k = 7;  // строки
-    int n = 7;  // столбцы (квадратная для простоты)
+    int n = 10;
     
-    cout << "=== TASK 2.5 ===" << endl;
-    cout << "Matrix size: " << k << " x " << n << endl;
+    double* a = new double[n];
+    double* a_new = new double[n];
     
-    // СОЗДАЁМ МАТРИЦУ
-    int** M = new int*[k];
-    for (int i = 0; i < k; i++) {
-        M[i] = new int[n]();
+    // Заполняем
+    srand(42);
+    for (int i = 0; i < n; i++) {
+        a[i] = rand() % 20;
+        cout << a[i] << " ";
+    }
+    cout << endl;
+    
+    // Формулы (без всяких pragma)
+    a_new[0] = (a[0] + a[1]) / 2.0;
+    
+    for (int i = 1; i < n-1; i++) {
+        a_new[i] = (a[i-1] + 2*a[i] + a[i+1]) / 4.0;
     }
     
-    // ЗАПОЛНЯЕМ ОКАЙМЛЕНИЯМИ
-    // Принцип: каждый элемент получает значение = минимальное расстояние до края + 1
-    // То есть:
-    // - Наружный периметр: min(i, j, k-1-i, n-1-j) = 0 → значение 1
-    // - Следующий слой: = 1 → значение 2
-    // - И так далее...
+    a_new[n-1] = (a[n-2] + a[n-1]) / 2.0;
     
-    #pragma omp parallel for collapse(2)
-    for (int i = 0; i < k; i++) {
-        for (int j = 0; j < n; j++) {
-            // Расстояние до каждого из четырёх краёв
-            int dist_up = i;
-            int dist_down = k - 1 - i;
-            int dist_left = j;
-            int dist_right = n - 1 - j;
-            
-            // Берём минимальное расстояние до любого края
-            int min_dist = dist_up;
-            if (dist_down < min_dist) min_dist = dist_down;
-            if (dist_left < min_dist) min_dist = dist_left;
-            if (dist_right < min_dist) min_dist = dist_right;
-            
-            // Значение = минимальное расстояние + 1
-            M[i][j] = min_dist + 1;
-        }
+    // Вывод
+    for (int i = 0; i < n; i++) {
+        cout << a_new[i] << " ";
     }
+    cout << endl;
     
-    // ВЫВОДИМ МАТРИЦУ
-    cout << "\nMatrix with layers (1=outermost, 2=next, ...):" << endl;
-    for (int i = 0; i < k; i++) {
-        for (int j = 0; j < n; j++) {
-            cout << M[i][j] << " ";
-        }
-        cout << endl;
-    }
-    
-    // ЧИСТКА
-    for (int i = 0; i < k; i++) delete[] M[i];
-    delete[] M;
+    delete[] a;
+    delete[] a_new;
     
     system("pause");
     return 0;
