@@ -63,8 +63,6 @@ int main() {
     
     cout << "\nGauss quadrature result: " << integral << endl;
     cout << "Error: " << fabs(integral - exact) << endl;
-    cout << "\nNOTE: Gauss method is much more accurate than simple rectangles" << endl;
-    cout << "with the same number of intervals!" << endl;
     
     system("pause");
     return 0;
